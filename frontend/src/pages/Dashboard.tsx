@@ -13,6 +13,7 @@ interface FindingsResponse {
   account?: { id: string; alias: string; aws_account_id: string };
   securiqScore: number | null;
   lastScannedAt: string | null;
+  freeCooldownUntil?: string | null;
   lockedCount: number;
   criticalBlockers: FindingItem[];
   complianceGaps: FindingItem[];
@@ -88,7 +89,7 @@ export default function Dashboard() {
           <span>SECURIQ</span>
         </div>
         <nav className="sq-nav">
-          <Link to="/connect" className="sq-nav-link">Connect AWS</Link>
+          <Link to="/onboarding" className="sq-nav-link">Onboarding</Link>
           <Link to="/dashboard" className="sq-nav-link active">Dashboard</Link>
           <Link to="/report" className="sq-nav-link">Trust Report</Link>
           {user && (
@@ -112,12 +113,26 @@ export default function Dashboard() {
 
           <div className="sq-dash-actions">
             {data?.account ? (
-              <ScanButton loading={scanning} onClick={handleRunScan} />
+              <ScanButton
+                loading={scanning}
+                disabled={Boolean(data.freeCooldownUntil)}
+                onClick={handleRunScan}
+              />
             ) : (
-              <Link to="/connect" className="sq-btn-primary">Connect AWS</Link>
+              <Link to="/onboarding" className="sq-btn-primary">Connect AWS</Link>
             )}
           </div>
         </div>
+
+        {data?.freeCooldownUntil && (
+          <div className="sq-alert sq-alert-warn">
+            <Clock size={16} />
+            <span>
+              Free plan scan quota reached (1/1 this month). Next manual scan unlocks on{' '}
+              <strong>{new Date(data.freeCooldownUntil).toLocaleDateString()}</strong>. Upgrade to Seed for daily scans.
+            </span>
+          </div>
+        )}
 
         {error && (
           <div className="sq-alert sq-alert-error">

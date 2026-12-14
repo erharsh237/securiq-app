@@ -31,10 +31,11 @@ router.post('/', requireAuth, async (req: AuthenticatedRequest, res: Response) =
 
     return res.status(200).json(result);
   } catch (err) {
-    const e = err as Error & { status?: number; code?: string };
+    const e = err as Error & { status?: number; code?: string; cooldownUntil?: string };
     return res.status(e.status || 500).json({
       code: e.code || 'SCAN_FAILED',
       error: e.message || 'Scan failed.',
+      cooldownUntil: e.cooldownUntil || null,
     });
   }
 });

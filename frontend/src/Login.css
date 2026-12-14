@@ -89,6 +89,17 @@
   color: var(--text-primary);
 }
 
+.login-form.signup-form {
+  gap: 1rem;
+}
+
+.input-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+}
+
+.input-group select,
 .input-group input {
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
@@ -98,8 +109,11 @@
   font-family: var(--font-sans);
   font-size: 0.95rem;
   transition: all 0.3s ease;
+  width: 100%;
+  box-sizing: border-box;
 }
 
+.input-group select:focus,
 .input-group input:focus {
   outline: none;
   border-color: var(--accent-color);

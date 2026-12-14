@@ -12,12 +12,12 @@ import scanRouter from './routes/scan';
 export function createApp() {
   const app = express();
 
-  const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:6001,http://localhost:5173')
+  const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:5174,http://localhost:6001')
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean);
-  if (!allowedOrigins.includes('http://localhost:6001')) {
-    allowedOrigins.push('http://localhost:6001');
+  if (!allowedOrigins.includes('http://localhost:5174')) {
+    allowedOrigins.push('http://localhost:5174');
   }
 
   app.use(

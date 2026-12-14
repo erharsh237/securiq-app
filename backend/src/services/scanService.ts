@@ -98,23 +98,31 @@ export async function executeAccountScan(params: {
     throw Object.assign(new Error('AWS account not found in your organization.'), { status: 404 });
   }
 
-  // Enforce Free plan monthly scan limit (1 manual scan/month)
+  // Enforce Free plan 1-month (30-day) cooldown after 1 manual scan
   if (params.planTier === 'free' && params.triggerType === 'manual') {
-    const monthStart = new Date();
-    monthStart.setUTCDate(1);
-    monthStart.setUTCHours(0, 0, 0, 0);
+    const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
 
-    const { count } = await admin
+    const { data: recentScans } = await admin
       .from('scan_runs')
-      .select('id', { count: 'exact', head: true })
+      .select('id, started_at')
       .eq('aws_account_id', account.id)
       .eq('trigger_type', 'manual')
-      .gte('started_at', monthStart.toISOString());
+      .gte('started_at', thirtyDaysAgo.toISOString())
+      .order('started_at', { ascending: false })
+      .limit(1);
 
-    if ((count ?? 0) >= 1) {
+    const lastScan = recentScans?.[0];
+    if (lastScan) {
+      const nextAvailable = new Date(
+        new Date(lastScan.started_at).getTime() + 30 * 24 * 60 * 60 * 1000
+      ).toISOString();
       throw Object.assign(
-        new Error('Free plan is limited to 1 manual scan per month. Upgrade to Seed for daily and unlimited scans.'),
-        { status: 403, code: 'PLAN_LIMIT_REACHED' }
+        new Error(
+          `Free plan includes 1 manual scan per month. Next scan unlocks on ${new Date(
+            nextAvailable
+          ).toLocaleDateString()}, or upgrade to Seed for daily scans.`
+        ),
+        { status: 403, code: 'PLAN_LIMIT_REACHED', cooldownUntil: nextAvailable }
       );
     }
   }

@@ -1,6 +1,10 @@
 import { createContext, useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Login from './Login';
+import OnboardingPage from './pages/OnboardingPage';
+import Dashboard from './pages/Dashboard';
+import ReportPage from './pages/ReportPage';
+import { AuthProvider } from './context/AuthContext';
 import './App.css';
 
 interface ThemeContextValue {
@@ -26,14 +30,21 @@ function App() {
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme }}>
-      <Router>
-        <div className={`app ${theme}`}>
-          <Routes>
-            <Route path="/login" element={<Login />} />
-            <Route path="*" element={<Navigate to="/login" replace />} />
-          </Routes>
-        </div>
-      </Router>
+      <AuthProvider>
+        <Router>
+          <div className={`app ${theme}`}>
+            <Routes>
+              <Route path="/login" element={<Login mode="login" />} />
+              <Route path="/signup" element={<Login mode="signup" />} />
+              <Route path="/onboarding" element={<OnboardingPage />} />
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/report" element={<ReportPage />} />
+              <Route path="/trust/:slug" element={<ReportPage publicMode />} />
+              <Route path="*" element={<Navigate to="/login" replace />} />
+            </Routes>
+          </div>
+        </Router>
+      </AuthProvider>
     </ThemeContext.Provider>
   );
 }

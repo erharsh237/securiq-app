@@ -101,7 +101,7 @@ export default function ReportPage({ publicMode = false }: { publicMode?: boolea
             <span>SECURIQ</span>
           </div>
           <nav className="sq-nav">
-            <Link to="/connect" className="sq-nav-link">Connect AWS</Link>
+            <Link to="/onboarding" className="sq-nav-link">Onboarding</Link>
             <Link to="/dashboard" className="sq-nav-link">Dashboard</Link>
             <Link to="/report" className="sq-nav-link active">Trust Report</Link>
             {user && (

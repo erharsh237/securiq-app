@@ -144,7 +144,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await supabase.auth.signInWithOAuth({
       provider,
       options: {
-        redirectTo: `${window.location.origin}/connect`,
+        redirectTo: `${window.location.origin}/onboarding`,
       },
     });
   };

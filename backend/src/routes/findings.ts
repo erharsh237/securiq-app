@@ -106,12 +106,32 @@ router.get('/', requireAuth, async (req: AuthenticatedRequest, res: Response) =>
   );
   const buckets = groupFindingsIntoBuckets(gated);
 
+  let freeCooldownUntil = null;
+  if (isFree) {
+    const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    const { data: recentManual } = await admin
+      .from('scan_runs')
+      .select('started_at')
+      .eq('aws_account_id', targetAccount.id)
+      .eq('trigger_type', 'manual')
+      .gte('started_at', thirtyDaysAgo.toISOString())
+      .order('started_at', { ascending: false })
+      .limit(1);
+
+    if (recentManual?.[0]?.started_at) {
+      freeCooldownUntil = new Date(
+        new Date(recentManual[0].started_at).getTime() + 30 * 24 * 60 * 60 * 1000
+      ).toISOString();
+    }
+  }
+
   return res.json({
     planTier: req.auth!.planTier,
     account: targetAccount,
     securiqScore: enriched.length > 0 ? scoreBreakdown.score : null,
     breakdown: scoreBreakdown,
     lastScannedAt: targetAccount.last_scanned_at,
+    freeCooldownUntil,
     lockedCount,
     ...buckets,
   });
