@@ -3,13 +3,21 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import Login from './Login';
 import './App.css';
 
-export const ThemeContext = createContext();
+interface ThemeContextValue {
+  theme: string;
+  toggleTheme: () => void;
+}
+
+export const ThemeContext = createContext<ThemeContextValue>({
+  theme: 'dark',
+  toggleTheme: () => {},
+});
 
 function App() {
   const [theme, setTheme] = useState('dark');
 
   const toggleTheme = () => {
-    setTheme(prevTheme => prevTheme === 'dark' ? 'light' : 'dark');
+    setTheme((prevTheme) => (prevTheme === 'dark' ? 'light' : 'dark'));
   };
 
   useEffect(() => {
@@ -22,7 +30,6 @@ function App() {
         <div className={`app ${theme}`}>
           <Routes>
             <Route path="/login" element={<Login />} />
-            {/* Redirect any other path to login for now */}
             <Route path="*" element={<Navigate to="/login" replace />} />
           </Routes>
         </div>

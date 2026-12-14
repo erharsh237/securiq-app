@@ -5,13 +5,29 @@
   "main": "src/app.js",
   "scripts": {
     "start": "node dist/app.js",
-    "dev": "nodemon --exec ts-node src/app.ts"
+    "dev": "npm run build && nodemon --watch dist dist/app.js",
+    "build": "tsc"
   },
   "devDependencies": {
+    "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "^26.2.0",
     "nodemon": "^3.1.14",
     "ts-node": "^10.9.2",
     "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@aws-sdk/client-cloudtrail": "^3.1189.0",
+    "@aws-sdk/client-ec2": "^3.1189.0",
+    "@aws-sdk/client-iam": "^3.1189.0",
+    "@aws-sdk/client-rds": "^3.1189.0",
+    "@aws-sdk/client-s3": "^3.1189.0",
+    "@aws-sdk/client-s3-control": "^3.1189.0",
+    "@aws-sdk/client-sts": "^3.1189.0",
+    "@supabase/supabase-js": "^2.120.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "zod": "^4.6.7"
   }
 }
